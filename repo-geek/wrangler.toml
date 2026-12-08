@@ -1,5 +1,6 @@
 # Configuração do Worker Repo Geek no Cloudflare.
 # O diretório do projeto é repo-geek; esta pasta contém index.html, css/ e js/.
+# Commit de teste para verificar o disparo automático do Cloudflare Builds.
 
 name = "repoogeek"
 compatibility_date = "2026-12-08"
