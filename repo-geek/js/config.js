@@ -4,8 +4,8 @@
 // mas as chaves TMDB e RAWG são de uso público. Rotacione-as após o primeiro uso.
 // Para produção, mova chamadas TMDB/RAWG para uma função serverless.
 
-export const SB_URL   = 'https://ddpnbvxjioftugdjmvtf.supabase.co';
-export const SB_KEY   = 'sb_publishable_g8ygt3eloGR6ru6jJqA7ig_TBkznM_J';
+export const SB_URL   = 'https://kznvudrgnazsxwklcomv.supabase.co';
+export const SB_KEY   = 'sb_publishable_GKBRJ-3IZQjR-mua6tjVMQ_dQ6q9e4K';
 export const RAWG_KEY = '55526669e4a14c0ea7a5585afe00a176';
 export const TMDB_KEY = '1302c9f04a9b47ac8115536155486550';
 export const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
