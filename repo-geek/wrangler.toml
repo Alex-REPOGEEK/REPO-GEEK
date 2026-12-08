@@ -1,8 +1,11 @@
-# wrangler.toml — Configuração do Cloudflare Pages
-# Este arquivo não é obrigatório para sites estáticos, mas ajuda o Pages a reconhecer o projeto.
+# Configuração do Worker Repo Geek no Cloudflare.
+# A pasta repo-geek contém index.html, css/, js/ e sql/.
 
-name = "repo-geek"
-compatibility_date = "2026-12-07"
+name = "repoogeek"
+compatibility_date = "2026-12-08"
+
+[assets]
+directory = "."
 
 [observability]
 enabled = true
