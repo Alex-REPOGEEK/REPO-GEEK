@@ -35,6 +35,11 @@ alter table library enable row level security;
 create policy "allow_all" on library
   for all using (true) with check (true);
 
+-- 3.1 Conceder permissões da Data API ao papel anon.
+-- O Repo Geek não usa login: o navegador acessa o Supabase como anon.
+grant usage on schema public to anon;
+grant select, insert, update, delete on table public.library to anon;
+
 -- 4. Habilitar Realtime (sincronização entre dispositivos)
 alter table library replica identity full;
 
