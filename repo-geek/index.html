@@ -156,6 +156,41 @@
 </div>
 <div id="toast"></div>
 
-<script type="module" src="js/script.js"></script>
+<script type="module">
+  const setupSub = document.getElementById('setup-sub');
+  const setupStatus = document.getElementById('setup-status');
+  const setupBody = document.getElementById('setup-body');
+
+  function showBootError(error, heading = 'Não foi possível iniciar o Repo Geek') {
+    console.error('[Repo Geek] Falha ao iniciar:', error);
+    if (setupSub) setupSub.textContent = heading;
+    if (setupStatus) {
+      const name = error && error.name ? error.name : 'Erro';
+      const message = error && error.message ? error.message : String(error);
+      setupStatus.textContent = name + ': ' + message;
+      setupStatus.className = 'setup-status err';
+    }
+    if (setupBody) {
+      setupBody.innerHTML = '<button class="btn-primary" onclick="location.reload()">↻ Recarregar página</button><p style="margin-top:12px;font-size:11px;color:var(--muted);">Envie uma captura desta mensagem para identificar a falha.</p>';
+    }
+  }
+
+  window.addEventListener('unhandledrejection', event => {
+    showBootError(event.reason, 'Falha durante a inicialização');
+  });
+
+  window.addEventListener('error', event => {
+    if (event && event.message) {
+      showBootError(new Error(event.message), 'Erro de JavaScript');
+    }
+  });
+
+  try {
+    if (setupSub) setupSub.textContent = 'Carregando os arquivos do aplicativo...';
+    await import('./js/script.js');
+  } catch (error) {
+    showBootError(error);
+  }
+</script>
 </body>
 </html>
