@@ -3,7 +3,16 @@ import { SB_URL, SB_KEY, RAWG_KEY, TMDB_KEY, TMDB_IMG, CREATE_SQL } from './conf
 
 // ===== SUPABASE =====
 let sb = null;
-try { sb = window.supabase.createClient(SB_URL, SB_KEY); } catch(e){}
+let supabaseInitError = null;
+try {
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    throw new Error('Biblioteca do Supabase não carregou. Verifique a conexão e o bloqueio de scripts externos.');
+  }
+  sb = window.supabase.createClient(SB_URL, SB_KEY);
+} catch(e) {
+  supabaseInitError = e;
+  console.error('[Repo Geek] Não foi possível criar o cliente Supabase:', e);
+}
 
 // ===== STATE =====
 let profile = 'ahee', navTab = 'explore', expCat = 'all', libCat = 'all';
@@ -104,8 +113,7 @@ async function initSupabase(){
   renderExplore();
 
   if(!sb){
-    overlay.classList.add('hidden');
-    setConn('err');
+    showSetupError('Não foi possível iniciar o cliente Supabase: '+(supabaseInitError?.message||'cliente indisponível'));
     return;
   }
 
@@ -121,8 +129,7 @@ async function initSupabase(){
         showTableSetup(body,sub,status);
         setConn('err');
       } else {
-        overlay.classList.add('hidden');
-        setConn('err');
+        showSetupError('O Supabase recusou a consulta ('+(error.code||'sem código')+'): '+error.message);
       }
       return;
     }
@@ -132,8 +139,7 @@ async function initSupabase(){
     initSwipeDeck(expCat);
     renderExplore();
   } catch(e){
-    overlay.classList.add('hidden');
-    setConn('err');
+    showSetupError('Erro ao consultar o Supabase: '+(e?.message||String(e)));
   }
 }
 
@@ -165,20 +171,27 @@ window.retrySetup = async function(){
 };
 
 function showSetupError(msg){
-  document.getElementById('setup-sub').textContent='Problema na conexão';
-  document.getElementById('setup-status').textContent=msg;
-  document.getElementById('setup-status').className='setup-status err';
-  document.getElementById('setup-body').innerHTML=`
-    <button class="btn-primary" onclick="retrySetup()">↩ Tentar novamente</button>
-    <p style="margin-top:12px;font-size:11px;color:var(--muted);">Continuando offline (dados locais)</p>`;
+  const sub=document.getElementById('setup-sub');
+  const status=document.getElementById('setup-status');
+  const body=document.getElementById('setup-body');
+  if(sub) sub.textContent='Problema na conexão';
+  if(status){
+    status.textContent=msg;
+    status.className='setup-status err';
+  }
+  if(body) body.innerHTML=`
+    <button class="btn-primary" onclick="retrySetup()">↻ Tentar novamente</button>
+    <button class="btn-primary" style="margin-top:8px;background:#292630;" onclick="continueOffline()">Continuar offline</button>
+    <p style="margin-top:12px;font-size:11px;color:var(--muted);">A mensagem acima identifica a falha. Envie uma captura para análise.</p>`;
   setConn('err');
-  setTimeout(()=>{
-    loadLocal();
-    document.getElementById('setup-overlay').classList.add('hidden');
-    initSwipeDeck(expCat);
-    renderExplore();
-  },2000);
 }
+
+window.continueOffline=function(){
+  loadLocal();
+  document.getElementById('setup-overlay').classList.add('hidden');
+  initSwipeDeck(expCat);
+  renderExplore();
+};
 
 // ===== PROFILE UI =====
 document.getElementById('pswitch').addEventListener('click',()=>{
