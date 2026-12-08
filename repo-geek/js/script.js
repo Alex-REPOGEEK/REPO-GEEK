@@ -95,6 +95,8 @@ function setConn(state){
 // ===== SETUP / INIT SUPABASE =====
 async function initSupabase(){
   const overlay=document.getElementById('setup-overlay');
+  const sub=document.getElementById('setup-sub');
+  if(sub) sub.textContent='Iniciando o aplicativo...';
 
   // Sempre inicia offline primeiro para não travar a tela
   loadLocal();
@@ -107,7 +109,6 @@ async function initSupabase(){
     return;
   }
 
-  const sub=document.getElementById('setup-sub');
   const status=document.getElementById('setup-status');
   const body=document.getElementById('setup-body');
 
@@ -1102,4 +1103,14 @@ function showConfirm(msg, onYes){
 }
 
 // ===== BOOT =====
-initSupabase();
+initSupabase().catch(error=>{
+  console.error('[Repo Geek] Falha na inicialização:', error);
+  if(typeof showSetupError==='function'){
+    showSetupError('Falha ao iniciar: '+(error?.message||String(error)));
+  } else {
+    const sub=document.getElementById('setup-sub');
+    if(sub) sub.textContent='Falha ao iniciar o aplicativo';
+    const status=document.getElementById('setup-status');
+    if(status) status.textContent=error?.message||String(error);
+  }
+});
