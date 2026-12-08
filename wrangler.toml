@@ -1,11 +1,13 @@
 # Configuração do Worker Repo Geek no Cloudflare.
-# A pasta repo-geek contém index.html, css/, js/ e sql/.
+# O site está dentro de repo-geek/. Publicamos o conteúdo dessa pasta
+# na raiz do domínio para que /, /js/ e /css/ funcionem corretamente.
 
 name = "repoogeek"
 compatibility_date = "2026-12-08"
+workers_dev = true
 
 [assets]
-directory = "."
+directory = "./repo-geek"
 
 [observability]
 enabled = true
